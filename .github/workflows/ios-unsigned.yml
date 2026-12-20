@@ -53,7 +53,18 @@ jobs:
           EOF
 
       - name: Show Xcode version
-        run: xcodebuild -version
+        run: |
+          ls /Applications | grep -i '^Xcode' || true
+          xcodebuild -version
+
+      - name: Patch iOS 27-only API for older Xcode
+        run: |
+          cat > mobile/ios/Runner/Core/ImmichViewController.swift <<'SWIFT'
+          import Flutter
+          import UIKit
+
+          class ImmichViewController: FlutterViewController {}
+          SWIFT
 
       - name: Build unsigned iOS app
         working-directory: mobile
